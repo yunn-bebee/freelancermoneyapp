@@ -4,6 +4,7 @@
 
     <application
         android:allowBackup="true"
+        android:name=".FreelancerMoneyApp"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -11,15 +12,25 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.FreelancerMoneyApp">
+
+        <!-- Existing MainActivity (launcher entry point) -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- NEW: Add Transaction screen (Day 2) -->
+        <!-- exported="false" is a security best practice: this screen should only
+             be launchable from within our own app, not by other apps. -->
+        <activity
+            android:name=".ui.add.AddTransactionActivity"
+            android:exported="false"
+            android:label="@string/add_transaction_title"
+            android:parentActivityName=".MainActivity" />
     </application>
 
 </manifest>
