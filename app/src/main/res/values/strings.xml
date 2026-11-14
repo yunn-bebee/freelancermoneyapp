@@ -23,4 +23,15 @@
         <item>Marketing</item>
         <item>Other</item>
     </string-array>
+        <!-- Main screen -->
+        <string name="balance">Balance</string>
+        <string name="zero_amount">0.00</string>
+        <string name="empty_state_message">No transactions yet.\nTap + to add your first one.</string>
+        <string name="add_transaction">Add transaction</string>
+        <string name="delete_transaction">Delete transaction</string>
+        <string name="delete_confirmation_title">Delete transaction</string>
+        <string name="delete_confirmation_message">Are you sure? This cannot be undone.</string>
+        <string name="cancel">Cancel</string>
+        <string name="delete">Delete</string>
+
 </resources>
