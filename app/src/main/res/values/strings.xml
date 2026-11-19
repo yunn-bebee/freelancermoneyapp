@@ -33,5 +33,6 @@
         <string name="delete_confirmation_message">Are you sure? This cannot be undone.</string>
         <string name="cancel">Cancel</string>
         <string name="delete">Delete</string>
-
+        <string name="edit_transaction_title">Edit Transaction</string>
+        <string name="edit_transaction">Edit transaction</string>
 </resources>

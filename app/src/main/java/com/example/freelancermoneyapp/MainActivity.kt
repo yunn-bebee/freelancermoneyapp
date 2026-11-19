@@ -17,18 +17,6 @@ import com.example.freelancermoneyapp.ui.main.TransactionAdapter
 import com.example.freelancermoneyapp.util.CurrencyFormatter
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
-/**
- * Main list screen. View layer of MVVM.
- *
- * Responsibilities (deliberately limited):
- *   1. Bind views (findViewById)
- *   2. Wire RecyclerView + FAB
- *   3. Observe LiveData and render summary + list
- *   4. Forward delete intents to ViewModel after user confirmation
- *
- * No business logic, no DB access. If a rule changes (e.g. "delete needs a different
- * confirmation message"), you edit MainViewModel or strings.xml — never here.
- */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvIncome: TextView
@@ -69,6 +57,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         adapter = TransactionAdapter(
+            onItemClick = { transaction -> openEditScreen(transaction) },
             onDeleteClick = { transaction -> confirmDelete(transaction) }
         )
         rvTransactions.layoutManager = LinearLayoutManager(this)
@@ -81,11 +70,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Registers all observers. LiveData automatically re-delivers the latest value when
-     * the Activity returns to the foreground, so no manual onResume() refresh is needed —
-     * the list and totals are always current.
-     */
     private fun observeViewModel() {
         viewModel.transactions.observe(this) { list ->
             adapter.submitList(list)
@@ -105,7 +89,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Shows a confirmation dialog before deleting — prevents accidental taps. */
+    /** Opens the Add/Edit screen in edit mode by passing the transaction id. */
+    private fun openEditScreen(transaction: Transaction) {
+        val intent = Intent(this, AddTransactionActivity::class.java)
+        intent.putExtra(AddTransactionActivity.EXTRA_TRANSACTION_ID, transaction.id)
+        startActivity(intent)
+    }
+
     private fun confirmDelete(transaction: Transaction) {
         AlertDialog.Builder(this)
             .setTitle(R.string.delete_confirmation_title)

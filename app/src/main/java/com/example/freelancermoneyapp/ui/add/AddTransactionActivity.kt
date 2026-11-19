@@ -13,25 +13,25 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.example.freelancermoneyapp.FreelancerMoneyApp
 import com.example.freelancermoneyapp.R
+import com.example.freelancermoneyapp.data.local.entity.Transaction
 import com.example.freelancermoneyapp.data.local.entity.TransactionType
 import com.example.freelancermoneyapp.util.DateUtils
 import java.util.Calendar
 
 /**
- * The View layer of the Add Transaction screen.
+ * Add / Edit Transaction screen.
  *
- * DESIGN NOTE (MVVM): This class does three things and nothing else —
- *   1. Wires widgets to the layout (setupViews)
- *   2. Forwards user input to the ViewModel (handleSaveClick)
- *   3. Renders the ViewModel's result (observeViewModel)
- *
- * It contains no validation logic, no database access, and no business rules. That is
- * the entire point of MVVM: the Activity is disposable and replaceable; the ViewModel
- * holds the intelligence.
+ * The screen is driven by one Intent extra: EXTRA_TRANSACTION_ID.
+ *  - Absent  → add mode (empty form, "New Transaction" title)
+ *  - Present → edit mode (form pre-filled, "Edit Transaction" title)
  */
 class AddTransactionActivity : AppCompatActivity() {
 
-    // --- View references ---
+    companion object {
+        /** Intent extra key. Long value = editing existing; absent = adding new. */
+        const val EXTRA_TRANSACTION_ID = "extra_transaction_id"
+    }
+
     private lateinit var etAmount: EditText
     private lateinit var etNote: EditText
     private lateinit var spCategory: Spinner
@@ -43,7 +43,6 @@ class AddTransactionActivity : AppCompatActivity() {
 
     private lateinit var viewModel: AddTransactionViewModel
 
-    /** The date currently selected in the form. Defaults to today. */
     private var selectedDate: Long = System.currentTimeMillis()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,19 +52,15 @@ class AddTransactionActivity : AppCompatActivity() {
         initViewModel()
         setupViews()
         observeViewModel()
+        handleEditModeIfNeeded()
     }
 
-    /**
-     * Builds the ViewModel with its repository dependency.
-     * The repository comes from the Application class (composition root).
-     */
     private fun initViewModel() {
         val app = application as FreelancerMoneyApp
         val factory = AddTransactionViewModelFactory(app.transactionRepository)
         viewModel = ViewModelProvider(this, factory)[AddTransactionViewModel::class.java]
     }
 
-    /** Finds views, populates the category spinner, and attaches listeners. */
     private fun setupViews() {
         etAmount = findViewById(R.id.etAmount)
         etNote = findViewById(R.id.etNote)
@@ -76,8 +71,6 @@ class AddTransactionActivity : AppCompatActivity() {
         btnSave = findViewById(R.id.btnSave)
         tvSelectedDate = findViewById(R.id.tvSelectedDate)
 
-        // Populate categories from a string-array resource.
-        // Using an ArrayAdapter keeps the Spinner declarative and avoids manual index logic.
         ArrayAdapter.createFromResource(
             this,
             R.array.transaction_categories,
@@ -87,14 +80,27 @@ class AddTransactionActivity : AppCompatActivity() {
             spCategory.adapter = adapter
         }
 
-        // Show today's date immediately so the user always knows what will be saved.
         tvSelectedDate.text = DateUtils.formatDate(selectedDate)
-
         btnPickDate.setOnClickListener { showDatePicker() }
         btnSave.setOnClickListener { handleSaveClick() }
     }
 
-    /** Displays a native date picker and updates the selected date on confirmation. */
+    /**
+     * Reads the incoming Intent. If it carries a transaction id, switches the ViewModel
+     * into edit mode and asks it to load the existing data. Otherwise, leaves the form
+     * at its defaults for a new transaction.
+     */
+    private fun handleEditModeIfNeeded() {
+        val id = intent.getLongExtra(EXTRA_TRANSACTION_ID, -1L)
+        if (id != -1L) {
+            // Rename the action bar to reflect mode
+            supportActionBar?.title = getString(R.string.edit_transaction_title)
+            viewModel.loadForEdit(id)
+        } else {
+            supportActionBar?.title = getString(R.string.add_transaction_title)
+        }
+    }
+
     private fun showDatePicker() {
         val calendar = Calendar.getInstance().apply { timeInMillis = selectedDate }
         DatePickerDialog(
@@ -104,7 +110,7 @@ class AddTransactionActivity : AppCompatActivity() {
                     set(Calendar.YEAR, year)
                     set(Calendar.MONTH, month)
                     set(Calendar.DAY_OF_MONTH, dayOfMonth)
-                    set(Calendar.HOUR_OF_DAY, 12) // noon avoids timezone edge cases
+                    set(Calendar.HOUR_OF_DAY, 12)
                 }
                 selectedDate = picked.timeInMillis
                 tvSelectedDate.text = DateUtils.formatDate(selectedDate)
@@ -115,7 +121,6 @@ class AddTransactionActivity : AppCompatActivity() {
         ).show()
     }
 
-    /** Reads widget values and hands them to the ViewModel. */
     private fun handleSaveClick() {
         val amountInput = etAmount.text?.toString().orEmpty()
         val category = spCategory.selectedItem?.toString().orEmpty()
@@ -125,22 +130,41 @@ class AddTransactionActivity : AppCompatActivity() {
         viewModel.saveTransaction(amountInput, type, category, selectedDate, note)
     }
 
-    /**
-     * Observes the ViewModel's save result and reacts.
-     * Because LiveData is lifecycle-aware, this observer is automatically removed when
-     * the Activity is destroyed — no memory leaks, no manual cleanup.
-     */
     private fun observeViewModel() {
+        // Pre-fill the form once the edit-mode transaction loads.
+        viewModel.loadedTransaction.observe(this) { transaction ->
+            transaction?.let { populateForm(it) }
+        }
+
         viewModel.saveResult.observe(this) { result ->
             when (result) {
                 is AddTransactionViewModel.SaveResult.Success -> {
                     Toast.makeText(this, R.string.transaction_saved, Toast.LENGTH_SHORT).show()
-                    finish() // return to the list screen
+                    finish()
                 }
                 is AddTransactionViewModel.SaveResult.Error -> {
                     Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
                 }
             }
         }
+    }
+
+    /** Maps a loaded Transaction onto the form widgets. */
+    private fun populateForm(transaction: Transaction) {
+        etAmount.setText(transaction.amount.toString())
+        etNote.setText(transaction.note)
+        selectedDate = transaction.date
+        tvSelectedDate.text = DateUtils.formatDate(transaction.date)
+
+        if (transaction.type == TransactionType.INCOME) rbIncome.isChecked = true
+        else rbExpense.isChecked = true
+
+        // Match the category to the Spinner's items
+        @Suppress("UNCHECKED_CAST")
+        val adapter = spCategory.adapter as ArrayAdapter<String>
+        val index = (0 until adapter.count).firstOrNull {
+            adapter.getItem(it) == transaction.category
+        } ?: (adapter.count - 1) // fall back to last item ("Other")
+        spCategory.setSelection(index)
     }
 }

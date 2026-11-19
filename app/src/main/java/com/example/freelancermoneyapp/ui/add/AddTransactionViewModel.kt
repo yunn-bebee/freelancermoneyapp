@@ -11,46 +11,52 @@ import com.example.freelancermoneyapp.util.MoneyValidator
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel for the Add Transaction screen.
+ * ViewModel for the Add / Edit Transaction screen.
  *
- * DESIGN NOTE (MVVM): This class contains NO Android framework dependencies other than
- * lifecycle-aware LiveData. It has no Context, no View, no Activity. That means it can
- * be instantiated and tested in a plain JUnit test — which is exactly what LO1
- * (test-driven development) requires evidence of.
+ * Supports two modes, distinguished by the presence of `editingId`:
+ *  - Add mode:  editingId == null → insert()
+ *  - Edit mode: editingId != null → update() with the same id
  *
- * DESIGN NOTE (single responsibility): Validation lives HERE, not in the Activity. The
- * Activity's only job is to read widgets and forward values. This removes the
- * "Duplicate Validation" bad smell that appears when validation is copy-pasted into
- * every button handler.
+ * DESIGN NOTE (single screen for both operations): Add and Edit share the same fields,
+ * the same validation, and the same layout — so they share the same ViewModel and
+ * Activity. The only difference is which repository method is called at the end. That
+ * eliminates "Duplicate Code" bad smell: two nearly-identical screens would be a
+ * maintenance nightmare when the form changes.
  */
 class AddTransactionViewModel(
     private val repository: TransactionRepository
 ) : ViewModel() {
 
-    /**
-     * One-shot UI event describing the outcome of a save attempt.
-     * A sealed class is used instead of a Boolean because a Boolean cannot carry the
-     * reason for failure — and telling the user "invalid amount" when the real problem
-     * is an empty category would be a poor experience.
-     */
     sealed class SaveResult {
-        /** Transaction persisted successfully. */
         data object Success : SaveResult()
-
-        /** Validation failed or the database threw. `message` is user-facing. */
         data class Error(val message: String) : SaveResult()
     }
 
     private val _saveResult = MutableLiveData<SaveResult>()
     val saveResult: LiveData<SaveResult> = _saveResult
 
+    /** Populated in edit mode; observed by the Activity to pre-fill the form. */
+    private val _loadedTransaction = MutableLiveData<Transaction?>()
+    val loadedTransaction: LiveData<Transaction?> = _loadedTransaction
+
+    /** null = add mode; non-null = edit mode. */
+    private var editingId: Long? = null
+
+    /** True when the screen is in edit mode — used by the Activity to set the title. */
+    val isEditMode: Boolean
+        get() = editingId != null
+
     /**
-     * Validates the form and persists the transaction.
-     *
-     * Validation order matters: cheap checks first (amount format, category blank)
-     * before touching the database. This avoids opening a coroutine for input that
-     * was never going to succeed.
+     * Loads an existing transaction for editing.
+     * Called from the Activity's onCreate when the Intent carries an id.
      */
+    fun loadForEdit(id: Long) {
+        editingId = id
+        viewModelScope.launch {
+            _loadedTransaction.value = repository.getById(id)
+        }
+    }
+
     fun saveTransaction(
         amountInput: String,
         type: TransactionType,
@@ -58,36 +64,37 @@ class AddTransactionViewModel(
         date: Long,
         note: String
     ) {
-        // Guard clause 1 — amount format and range (delegated to MoneyValidator,
-        // which is already covered by unit tests).
         if (!MoneyValidator.isValid(amountInput)) {
             _saveResult.value = SaveResult.Error(
                 "Enter a valid amount between 0.01 and 1,000,000"
             )
             return
         }
-
-        // Guard clause 2 — category must be chosen.
         if (category.isBlank()) {
             _saveResult.value = SaveResult.Error("Please select a category")
             return
         }
 
-        // All validation passed — persist off the main thread.
         viewModelScope.launch {
             try {
                 val transaction = Transaction(
+                    id = editingId ?: 0,          // 0 triggers Room autoGenerate in add mode
                     amount = amountInput.toDouble(),
                     type = type,
                     category = category.trim(),
                     date = date,
                     note = note.trim()
                 )
-                repository.insert(transaction)
+
+                // The branch that makes this class serve both screens.
+                if (editingId != null) {
+                    repository.update(transaction)
+                } else {
+                    repository.insert(transaction)
+                }
                 _saveResult.value = SaveResult.Success
             } catch (e: Exception) {
-                // Defensive: a disk-full or constraint error should not crash the app.
-                _saveResult.value = SaveResult.Error("Could not save transaction: ${e.message}")
+                _saveResult.value = SaveResult.Error("Could not save: ${e.message}")
             }
         }
     }

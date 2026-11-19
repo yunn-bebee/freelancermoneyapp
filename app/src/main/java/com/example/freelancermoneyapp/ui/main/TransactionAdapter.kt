@@ -18,19 +18,12 @@ import com.example.freelancermoneyapp.util.DateUtils
 /**
  * RecyclerView adapter for the transaction list.
  *
- * DESIGN NOTE — uses ListAdapter + DiffUtil, NOT RecyclerView.Adapter + notifyDataSetChanged().
- * `notifyDataSetChanged()` is a well-known "Performance Leak" / bad smell: it redraws the
- * entire list on every change, loses animations, and cannot tell the RecyclerView which
- * specific item moved. DiffUtil computes the minimal set of changes on a background
- * thread and animates them precisely. This is also why we can pass the whole list to
- * `submitList()` and forget about it.
- *
- * DESIGN NOTE — callbacks as constructor parameters. The adapter does not know about the
- * Activity or ViewModel. That keeps it pure and unit-testable, and satisfies the
- * "tell, don't ask" principle: the list says "someone deleted this" and lets the caller
- * decide what to do.
+ * Two callbacks are now supplied by the Activity:
+ *   - onItemClick  → opens the edit screen
+ *   - onDeleteClick → shows the delete confirmation
  */
 class TransactionAdapter(
+    private val onItemClick: (Transaction) -> Unit,
     private val onDeleteClick: (Transaction) -> Unit
 ) : ListAdapter<Transaction, TransactionAdapter.TransactionViewHolder>(DiffCallback) {
 
@@ -44,7 +37,6 @@ class TransactionAdapter(
         holder.bind(getItem(position))
     }
 
-    /** One row in the list. Holds direct references to its widgets. */
     inner class TransactionViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
         private val tvAmount: TextView = itemView.findViewById(R.id.tvAmount)
@@ -56,7 +48,6 @@ class TransactionAdapter(
         fun bind(transaction: Transaction) {
             val context = itemView.context
 
-            // Income displays with a "+" prefix and green tint; expense with "−" and red.
             val signedAmount = when (transaction.type) {
                 TransactionType.INCOME -> "+${CurrencyFormatter.format(transaction.amount)}"
                 TransactionType.EXPENSE -> "−${CurrencyFormatter.format(transaction.amount)}"
@@ -70,7 +61,6 @@ class TransactionAdapter(
             tvCategory.text = transaction.category
             tvDate.text = DateUtils.formatDate(transaction.date)
 
-            // Hide the note row entirely when empty — no awkward blank line.
             if (transaction.note.isBlank()) {
                 tvNote.visibility = View.GONE
             } else {
@@ -78,15 +68,15 @@ class TransactionAdapter(
                 tvNote.text = transaction.note
             }
 
+            // Row click → edit mode. The Activity decides where to navigate.
+            itemView.setOnClickListener { onItemClick(transaction) }
+
+            // Delete button → confirmation. Separate callback so the row click and the
+            // delete tap don't conflict.
             btnDelete.setOnClickListener { onDeleteClick(transaction) }
         }
     }
 
-    /**
-     * DiffUtil callback — tells RecyclerView how to tell two Transactions apart.
-     * `areItemsTheSame` compares identity (id), `areContentsTheSame` compares content
-     * (data class equals) so unchanged rows are not re-bound.
-     */
     companion object DiffCallback : DiffUtil.ItemCallback<Transaction>() {
         override fun areItemsTheSame(oldItem: Transaction, newItem: Transaction): Boolean =
             oldItem.id == newItem.id
