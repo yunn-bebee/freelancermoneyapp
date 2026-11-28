@@ -2,68 +2,73 @@ package com.example.freelancermoneyapp.ui.main
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.map
+import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
+import com.example.freelancermoneyapp.data.local.entity.FilterType
 import com.example.freelancermoneyapp.data.local.entity.Transaction
+import com.example.freelancermoneyapp.data.local.entity.TransactionType
 import com.example.freelancermoneyapp.data.repository.TransactionRepository
 import com.example.freelancermoneyapp.util.DateUtils
+import com.example.freelancermoneyapp.util.MonthYear
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel for the main (list) screen.
- *
- * ═════════════════════════════════════════════════════════════════════════════
- * REFACTORING NOTE — "Improper LiveData Usage" bad smell
- * ─────────────────────────────────────────────────────────────────────────────
- * An earlier draft of this class computed the summary like this:
- *
- *     fun loadSummary() {
- *         val start = DateUtils.getStartOfCurrentMonth()
- *         _totalIncome.value = repository.getTotalIncomeSince(start).value ?: 0.0
- *         _totalExpense.value = repository.getTotalExpenseSince(start).value ?: 0.0
- *     }
- *
- * That is a bad smell with real consequences: LiveData.value returns null until the
- * first observation, so the summary displayed £0.00 on cold start and never updated
- * after the user added a transaction — the observer fired but nothing recomputed.
- *
- * Refactored to use MediatorLiveData, which subscribes to the source LiveData and
- * recomputes whenever the underlying data changes. Same behaviour, but correct and
- * reactive. See REFACTORING_LOG.md for the before/after and commit hashes.
- * ═════════════════════════════════════════════════════════════════════════════
- */
 class MainViewModel(private val repository: TransactionRepository) : ViewModel() {
 
-    /** All transactions, newest first. Observed by the RecyclerView. */
-    val transactions: LiveData<List<Transaction>> = repository.allTransactions
+    data class FilterState(val monthYear: MonthYear, val type: FilterType)
 
-    private val startOfMonth: Long = DateUtils.getStartOfCurrentMonth()
+    private val _filterState = MutableLiveData(FilterState(MonthYear.now(), FilterType.ALL))
+    val filterState: LiveData<FilterState> = _filterState
 
-    /** Live monthly income. `MediatorLiveData` converts null (no rows) → 0.0. */
-    val totalIncome: LiveData<Double> = MediatorLiveData<Double>().apply {
-        addSource(repository.getTotalIncomeSince(startOfMonth)) { value = it ?: 0.0 }
+    val transactions: LiveData<List<Transaction>> = _filterState.switchMap { state ->
+        val start = DateUtils.getStartOfMonth(state.monthYear)
+        val end = DateUtils.getEndOfMonth(state.monthYear)
+        when (state.type) {
+            FilterType.ALL -> repository.getTransactionsBetween(start, end)
+            FilterType.INCOME ->
+                repository.getTransactionsBetweenAndType(start, end, TransactionType.INCOME)
+            FilterType.EXPENSE ->
+                repository.getTransactionsBetweenAndType(start, end, TransactionType.EXPENSE)
+        }
     }
 
-    /** Live monthly expense. Same null-to-zero handling. */
-    val totalExpense: LiveData<Double> = MediatorLiveData<Double>().apply {
-        addSource(repository.getTotalExpenseSince(startOfMonth)) { value = it ?: 0.0 }
+    val totalIncome: LiveData<Double> = _filterState.switchMap { state ->
+        val start = DateUtils.getStartOfMonth(state.monthYear)
+        val end = DateUtils.getEndOfMonth(state.monthYear)
+        repository.getTotalIncomeBetween(start, end).map { it ?: 0.0 }
     }
 
-    /**
-     * Live balance = income − expense. A single MediatorLiveData observes BOTH sources
-     * and recomputes when either changes, so the card never shows stale numbers.
-     */
+    val totalExpense: LiveData<Double> = _filterState.switchMap { state ->
+        val start = DateUtils.getStartOfMonth(state.monthYear)
+        val end = DateUtils.getEndOfMonth(state.monthYear)
+        repository.getTotalExpenseBetween(start, end).map { it ?: 0.0 }
+    }
+
     val balance: LiveData<Double> = MediatorLiveData<Double>().apply {
         var income = 0.0
         var expense = 0.0
-        addSource(totalIncome) { income = it ?: 0.0; value = income - expense }
-        addSource(totalExpense) { expense = it ?: 0.0; value = income - expense }
+        addSource(totalIncome) { income = it; value = income - expense }
+        addSource(totalExpense) { expense = it; value = income - expense }
     }
 
-    /** Deletes a transaction. Called from the list item's delete button. */
-    fun deleteTransaction(transaction: Transaction) {
-        viewModelScope.launch {
-            repository.delete(transaction)
+    fun navigateMonth(direction: Int) {
+        val current = _filterState.value ?: return
+        val newMonth = when (direction) {
+            -1 -> current.monthYear.previous()
+            1 -> current.monthYear.next()
+            else -> return
         }
+        _filterState.value = current.copy(monthYear = newMonth)
+    }
+
+    fun setFilterType(type: FilterType) {
+        val current = _filterState.value ?: return
+        _filterState.value = current.copy(type = type)
+    }
+
+    fun deleteTransaction(transaction: Transaction) {
+        viewModelScope.launch { repository.delete(transaction) }
     }
 }

@@ -3,18 +3,24 @@ package com.example.freelancermoneyapp
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.freelancermoneyapp.data.local.entity.FilterType
 import com.example.freelancermoneyapp.data.local.entity.Transaction
 import com.example.freelancermoneyapp.ui.add.AddTransactionActivity
 import com.example.freelancermoneyapp.ui.main.MainViewModel
 import com.example.freelancermoneyapp.ui.main.MainViewModelFactory
 import com.example.freelancermoneyapp.ui.main.TransactionAdapter
 import com.example.freelancermoneyapp.util.CurrencyFormatter
+import com.example.freelancermoneyapp.util.DateUtils
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
@@ -22,9 +28,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvIncome: TextView
     private lateinit var tvExpense: TextView
     private lateinit var tvBalance: TextView
+    private lateinit var tvMonthLabel: TextView
+    private lateinit var tvMonthSubtitle: TextView
+    private lateinit var btnPrevMonth: ImageButton
+    private lateinit var btnNextMonth: ImageButton
     private lateinit var rvTransactions: RecyclerView
-    private lateinit var tvEmptyState: TextView
+    private lateinit var emptyState: LinearLayout
     private lateinit var fabAdd: FloatingActionButton
+    private lateinit var chipGroupFilter: ChipGroup
+    private lateinit var chipAll: Chip
+    private lateinit var chipIncome: Chip
+    private lateinit var chipExpense: Chip
 
     private lateinit var adapter: TransactionAdapter
     private lateinit var viewModel: MainViewModel
@@ -35,6 +49,8 @@ class MainActivity : AppCompatActivity() {
 
         initViews()
         initViewModel()
+        setupMonthNavigator()
+        setupFilterChips()
         setupRecyclerView()
         setupFab()
         observeViewModel()
@@ -44,15 +60,39 @@ class MainActivity : AppCompatActivity() {
         tvIncome = findViewById(R.id.tvIncome)
         tvExpense = findViewById(R.id.tvExpense)
         tvBalance = findViewById(R.id.tvBalance)
+        tvMonthLabel = findViewById(R.id.tvMonthLabel)
+        tvMonthSubtitle = findViewById(R.id.tvMonthSubtitle)
+        btnPrevMonth = findViewById(R.id.btnPrevMonth)
+        btnNextMonth = findViewById(R.id.btnNextMonth)
         rvTransactions = findViewById(R.id.rvTransactions)
-        tvEmptyState = findViewById(R.id.tvEmptyState)
+        emptyState = findViewById(R.id.emptyState)
         fabAdd = findViewById(R.id.fabAdd)
+        chipGroupFilter = findViewById(R.id.chipGroupFilter)
+        chipAll = findViewById(R.id.chipAll)
+        chipIncome = findViewById(R.id.chipIncome)
+        chipExpense = findViewById(R.id.chipExpense)
     }
 
     private fun initViewModel() {
         val app = application as FreelancerMoneyApp
         val factory = MainViewModelFactory(app.transactionRepository)
         viewModel = ViewModelProvider(this, factory)[MainViewModel::class.java]
+    }
+
+    private fun setupMonthNavigator() {
+        btnPrevMonth.setOnClickListener { viewModel.navigateMonth(-1) }
+        btnNextMonth.setOnClickListener { viewModel.navigateMonth(1) }
+    }
+
+    private fun setupFilterChips() {
+        chipGroupFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            val id = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            when (id) {
+                R.id.chipAll -> viewModel.setFilterType(FilterType.ALL)
+                R.id.chipIncome -> viewModel.setFilterType(FilterType.INCOME)
+                R.id.chipExpense -> viewModel.setFilterType(FilterType.EXPENSE)
+            }
+        }
     }
 
     private fun setupRecyclerView() {
@@ -71,25 +111,38 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun observeViewModel() {
+        viewModel.filterState.observe(this) { state ->
+            tvMonthLabel.text = DateUtils.formatMonth(state.monthYear).uppercase()
+            when (state.type) {
+                FilterType.ALL -> chipAll.isChecked = true
+                FilterType.INCOME -> chipIncome.isChecked = true
+                FilterType.EXPENSE -> chipExpense.isChecked = true
+            }
+        }
+
         viewModel.transactions.observe(this) { list ->
             adapter.submitList(list)
-            tvEmptyState.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+            tvMonthSubtitle.text = "${list.size} transaction${if (list.size == 1) "" else "s"}"
+            if (list.isEmpty()) {
+                emptyState.visibility = View.VISIBLE
+                rvTransactions.visibility = View.GONE
+            } else {
+                emptyState.visibility = View.GONE
+                rvTransactions.visibility = View.VISIBLE
+            }
         }
 
         viewModel.totalIncome.observe(this) { amount ->
             tvIncome.text = CurrencyFormatter.format(amount)
         }
-
         viewModel.totalExpense.observe(this) { amount ->
             tvExpense.text = CurrencyFormatter.format(amount)
         }
-
         viewModel.balance.observe(this) { amount ->
             tvBalance.text = CurrencyFormatter.format(amount)
         }
     }
 
-    /** Opens the Add/Edit screen in edit mode by passing the transaction id. */
     private fun openEditScreen(transaction: Transaction) {
         val intent = Intent(this, AddTransactionActivity::class.java)
         intent.putExtra(AddTransactionActivity.EXTRA_TRANSACTION_ID, transaction.id)

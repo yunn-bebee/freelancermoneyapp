@@ -2,7 +2,28 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <!-- Transaction type colours -->
-    <color name="income_green">#2E7D32</color>
-    <color name="expense_red">#C62828</color>
+    <!-- Brand palette — clean Indigo, Wise/N26 style -->
+    <color name="brand_primary">#8366FF</color>
+    <color name="brand_primary_dark">#2D1F70</color>
+    <color name="brand_primary_light">#EEF2FF</color>
+
+    <!-- Surfaces -->
+    <color name="surface_background">#FAFAFA</color>
+    <color name="surface_background_dark">#0C0132</color>
+
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_card_dark">#6D69E1</color>
+
+    <!-- Text -->
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#6B7280</color>
+
+    <!-- Semantic — transaction type -->
+    <color name="income_green">#60F1C4</color>
+    <color name="income_green_light">#A5FFD3</color>
+    <color name="expense_red">#E86D6D</color>
+    <color name="expense_red_light">#EFBBBB</color>
+
+    <!-- Neutral -->
+    <color name="divider">#E5E7EB</color>
 </resources>

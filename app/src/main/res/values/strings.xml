@@ -35,4 +35,13 @@
         <string name="delete">Delete</string>
         <string name="edit_transaction_title">Edit Transaction</string>
         <string name="edit_transaction">Edit transaction</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="filter_all">All</string>
+    <string name="filter_income">Income</string>
+    <string name="filter_expense">Expense</string>
+    <string name="empty_state_title">No transactions yet</string>
+    <string name="empty_state_subtitle">Tap the + button to record your first income or expense</string>
+    <string name="statistics">Statistics</string>
+    <string name="menu_statistics">View statistics</string>
 </resources>
