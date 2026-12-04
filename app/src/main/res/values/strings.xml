@@ -39,6 +39,7 @@
         <string name="delete">Delete</string>
         <string name="edit_transaction_title">Edit Transaction</string>
         <string name="edit_transaction">Edit transaction</string>
+    <string name="navigate_up">Navigate up</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
     <string name="filter_all">All</string>

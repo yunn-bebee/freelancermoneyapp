@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Override the same color names used in layouts so dark mode is applied
+         everywhere those resources are referenced. Keep the indigo brand, but
+         use a dark elevated card — not the unused bright purple surface_card_dark. -->
+    <color name="surface_background">#0C0132</color>
+    <color name="surface_card">#1B1448</color>
+
+    <color name="text_primary">#F3F4F6</color>
+    <color name="text_secondary">#C4C8D4</color>
+
+    <color name="divider">#3A3460</color>
+
+    <!-- Muted semantic fills so income/expense amounts stay readable on dark cards. -->
+    <color name="income_green_light">#12382F</color>
+    <color name="expense_red_light">#3A1C20</color>
+</resources>

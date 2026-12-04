@@ -1,15 +1,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Night override of the base theme. Uses the values-night color resources
+         for surfaces and text. Light status-bar icons would be invisible on the
+         dark status bar, so windowLightStatusBar is false. -->
     <style name="Base.Theme.FreelancerMoneyApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/brand_primary_dark</item>
-        <item name="colorPrimaryDark">@color/brand_primary</item>
-        <item name="colorOnPrimary">@color/black</item>
-        <item name="colorSecondary">@color/brand_primary_dark</item>
-        <item name="android:colorBackground">@color/surface_background_dark</item>
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorPrimaryDark">@color/brand_primary_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/brand_primary</item>
+        <item name="android:colorBackground">@color/surface_background</item>
         <item name="colorSurface">@color/surface_card</item>
-        <item name="android:statusBarColor">@color/surface_background_dark</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/surface_background_dark</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:statusBarColor">@color/surface_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/surface_background</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Material3.MaterialAlertDialog</item>
     </style>
 </resources>

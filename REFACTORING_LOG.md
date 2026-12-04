@@ -89,3 +89,17 @@ New tests under `app/src/test/`:
 - `MainViewModelTest` and `AddTransactionViewModelTest` — `InstantTaskExecutorRule` plus a `MainDispatcherRule` (`UnconfinedTestDispatcher`)
 
 `./gradlew testDebugUnitTest` on this branch reported 48 tests, 0 failures (including the existing `ExampleUnitTest` and the expanded `MoneyValidatorTest`).
+
+---
+
+## 4. Dark theme resources and add/edit toolbar (`ui-dark-mode-and-back-nav`)
+
+Dark mode was already declared (`Theme.Material3.DayNight.NoActionBar`), but it did not work in practice:
+
+- Layouts hard-coded `@color/surface_background`, `@color/surface_card`, `@color/text_primary`, and `@color/text_secondary`, which existed only as light-theme values in `values/colors.xml`. There was no `values-night/colors.xml`.
+- `values-night/themes.xml` set `colorSurface` to `@color/surface_card` (white) and left `android:windowLightStatusBar` as true.
+- `surface_card_dark` (`#6D69E1`, a bright purple) was defined but unused, and would have failed contrast if used as a card colour.
+
+The fix was to add `values-night/colors.xml` that overrides the same colour names the layouts already use, with a dark indigo background, a slightly lifted dark card (`#1B1448`, not the unused purple), light primary/secondary text, a darker divider, and muted income/expense card fills. The night theme now points `colorSurface` at that dark card, sets `colorOnSurface` and `android:textColorPrimary` to the light text colours, and sets `windowLightStatusBar` to false.
+
+The add/edit screen also gained a `MaterialToolbar` with `setDisplayHomeAsUpEnabled(true)` and `onSupportNavigateUp()`, because the `NoActionBar` theme meant the existing `supportActionBar?.title` calls had no bar to show a title or a back arrow. The form's always-visible "New Transaction" heading was removed so the toolbar can be the single add-vs-edit title.

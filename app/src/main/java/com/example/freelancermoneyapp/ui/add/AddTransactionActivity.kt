@@ -10,6 +10,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.appbar.MaterialToolbar
 import androidx.lifecycle.ViewModelProvider
 import com.example.freelancermoneyapp.FreelancerMoneyApp
 import com.example.freelancermoneyapp.R
@@ -50,6 +51,7 @@ class AddTransactionActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_transaction)
 
+        setupToolbar()
         initViewModel()
         setupViews()
         observeViewModel()
@@ -60,6 +62,18 @@ class AddTransactionActivity : AppCompatActivity() {
         val app = application as FreelancerMoneyApp
         val factory = AddTransactionViewModelFactory(app.transactionRepository)
         viewModel = ViewModelProvider(this, factory)[AddTransactionViewModel::class.java]
+    }
+
+    private fun setupToolbar() {
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayShowHomeEnabled(true)
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
     }
 
     private fun setupViews() {

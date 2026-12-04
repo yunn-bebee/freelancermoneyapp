@@ -82,4 +82,19 @@ This document records the Sprint Retrospectives, reflecting on what went well, w
 **Final Project Reflection:**
 *   MoSCoW helped when time ran short: Must and Should stories (US-01 to US-05) were completed, and the Could Haves (US-06, US-07) were deferred rather than half-built.
 *   Several later fixes existed because early extracts (`DateUtils`, `CurrencyFormatter`) still had thread-safety and locale issues, and the first `MoneyValidator` tests were in the wrong source set. Logging those smells and covering them with unit tests makes the design-patterns and refactoring sections of the report easier to evidence.
-*   Planned one-day sprints slipped on the calendar, but the backlog and this retrospective still show what was actually delivered in each increment. GitHub Actions CI remains configured for `main` / `develop`; the `submission-prep` work has been verified with local unit tests and is not yet pushed.
+*   Planned one-day sprints slipped on the calendar, but the backlog and this retrospective still show what was actually delivered in each increment. GitHub Actions CI remains configured for `main` / `develop`. The refactoring and test work was later pushed to `develop` (`fac7efc`).
+
+---
+
+## UI polish: dark mode and add/edit navigation
+**Date:** 4 December 2026  
+**Branch:** `ui-dark-mode-and-back-nav` (from `origin/develop` at `fac7efc`)
+
+**What was fixed?**
+*   Night mode did not actually use a dark surface palette. Layouts referenced `surface_background`, `surface_card`, `text_primary`, and `text_secondary`, which only had light values, and `values-night/themes.xml` pointed `colorSurface` at the white `surface_card` while leaving `android:windowLightStatusBar` as true (dark status-bar icons on a dark bar). A `values-night/colors.xml` now overrides those colours, plus the income/expense card fills, with readable dark-indigo surfaces. The unused bright purple `surface_card_dark` was not used. The night theme now uses a real dark `colorSurface`, light `colorOnSurface` / primary text, and `windowLightStatusBar` false.
+*   The add/edit screen had no visible back control. The theme is `NoActionBar` and `activity_add_transaction.xml` had no toolbar, but `AddTransactionActivity` still called `supportActionBar?.title` and the manifest already declared `parentActivityName=".MainActivity"`. The screen now has a `MaterialToolbar` with up navigation, and the toolbar title switches between "New Transaction" and "Edit Transaction". The in-layout title that always said "New Transaction" was removed so it could not disagree with edit mode.
+*   List-row date and note text used `@android:color/darker_gray` instead of the themed secondary text colour; they now use `@color/text_secondary` so they follow night mode.
+
+**What was not done?**
+*   These changes were checked by inspecting the layouts and themes and by running `./gradlew testDebugUnitTest`. There is no emulator screenshot or device log in the repository for the new dark theme.
+*   US-06 and US-07 remain deferred. The existing row-tap edit flow was not replaced.
