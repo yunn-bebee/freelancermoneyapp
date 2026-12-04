@@ -27,9 +27,19 @@ class AddTransactionViewModel(
     private val repository: TransactionRepository
 ) : ViewModel() {
 
+    /**
+     * Typed save errors so the ViewModel never hardcodes user-facing strings.
+     * The Activity maps each variant to a string resource.
+     */
+    sealed class SaveError {
+        data object InvalidAmount : SaveError()
+        data object MissingCategory : SaveError()
+        data class SaveFailed(val causeMessage: String?) : SaveError()
+    }
+
     sealed class SaveResult {
         data object Success : SaveResult()
-        data class Error(val message: String) : SaveResult()
+        data class Error(val error: SaveError) : SaveResult()
     }
 
     private val _saveResult = MutableLiveData<SaveResult>()
@@ -65,13 +75,11 @@ class AddTransactionViewModel(
         note: String
     ) {
         if (!MoneyValidator.isValid(amountInput)) {
-            _saveResult.value = SaveResult.Error(
-                "Enter a valid amount between 0.01 and 1,000,000"
-            )
+            _saveResult.value = SaveResult.Error(SaveError.InvalidAmount)
             return
         }
         if (category.isBlank()) {
-            _saveResult.value = SaveResult.Error("Please select a category")
+            _saveResult.value = SaveResult.Error(SaveError.MissingCategory)
             return
         }
 
@@ -94,7 +102,7 @@ class AddTransactionViewModel(
                 }
                 _saveResult.value = SaveResult.Success
             } catch (e: Exception) {
-                _saveResult.value = SaveResult.Error("Could not save: ${e.message}")
+                _saveResult.value = SaveResult.Error(SaveError.SaveFailed(e.message))
             }
         }
     }

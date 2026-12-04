@@ -143,7 +143,21 @@ class AddTransactionActivity : AppCompatActivity() {
                     finish()
                 }
                 is AddTransactionViewModel.SaveResult.Error -> {
-                    Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+                    val message = when (val error = result.error) {
+                        is AddTransactionViewModel.SaveError.InvalidAmount ->
+                            getString(R.string.error_invalid_amount)
+                        is AddTransactionViewModel.SaveError.MissingCategory ->
+                            getString(R.string.error_missing_category)
+                        is AddTransactionViewModel.SaveError.SaveFailed -> {
+                            val cause = error.causeMessage
+                            if (cause.isNullOrBlank()) {
+                                getString(R.string.error_could_not_save)
+                            } else {
+                                getString(R.string.error_could_not_save_with_reason, cause)
+                            }
+                        }
+                    }
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }
             }
         }
