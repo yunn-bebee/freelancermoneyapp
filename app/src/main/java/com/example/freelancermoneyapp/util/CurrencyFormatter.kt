@@ -10,13 +10,19 @@ import java.util.Locale
  * screen, summary cards, and (later) the CSV exporter all need currency formatting.
  * Follows the same pattern as DateUtils: one source of truth for one concern.
  *
- * Uses Locale.getDefault() so the app adapts to the device locale automatically
- * (e.g. "£1,000.00" on UK, "$1,000.00" on US) — no hardcoded currency symbols.
+ * Locale is read at call time (defaulting to Locale.getDefault()) so a device locale
+ * change is honoured rather than frozen at class-init. A fresh NumberFormat is created
+ * each time because NumberFormat is not thread-safe.
  */
 object CurrencyFormatter {
 
-    private val formatter: NumberFormat = NumberFormat.getCurrencyInstance(Locale.getDefault())
-
     /** Returns a locale-appropriate currency string, e.g. "£42.50". */
-    fun format(amount: Double): String = formatter.format(amount)
+    fun format(amount: Double, locale: Locale = Locale.getDefault()): String =
+        NumberFormat.getCurrencyInstance(locale).format(amount)
+
+    /**
+     * Two-decimal plain amount for form fields, always using a '.' decimal separator
+     * so the value round-trips through MoneyValidator / String.toDouble().
+     */
+    fun formatPlain(amount: Double): String = String.format(Locale.US, "%.2f", amount)
 }

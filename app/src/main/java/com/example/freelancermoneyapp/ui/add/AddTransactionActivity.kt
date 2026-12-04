@@ -15,6 +15,7 @@ import com.example.freelancermoneyapp.FreelancerMoneyApp
 import com.example.freelancermoneyapp.R
 import com.example.freelancermoneyapp.data.local.entity.Transaction
 import com.example.freelancermoneyapp.data.local.entity.TransactionType
+import com.example.freelancermoneyapp.util.CurrencyFormatter
 import com.example.freelancermoneyapp.util.DateUtils
 import java.util.Calendar
 
@@ -165,7 +166,7 @@ class AddTransactionActivity : AppCompatActivity() {
 
     /** Maps a loaded Transaction onto the form widgets. */
     private fun populateForm(transaction: Transaction) {
-        etAmount.setText(transaction.amount.toString())
+        etAmount.setText(CurrencyFormatter.formatPlain(transaction.amount))
         etNote.setText(transaction.note)
         selectedDate = transaction.date
         tvSelectedDate.text = DateUtils.formatDate(transaction.date)

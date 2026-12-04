@@ -13,19 +13,28 @@ import java.util.Locale
  */
 object DateUtils {
 
-    private val dateFormatter = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-    private val monthFormatter = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+    private const val DATE_PATTERN = "dd MMM yyyy"
+    private const val MONTH_PATTERN = "MMMM yyyy"
 
-    fun formatDate(epochMillis: Long): String = dateFormatter.format(Date(epochMillis))
+    /**
+     * Formats an epoch timestamp as "03 Nov 2026".
+     *
+     * A new SimpleDateFormat is created on every call: the class is not thread-safe,
+     * so a shared instance on this singleton would be a race if two threads formatted
+     * a date at once. The locale is read at call time (defaulting to Locale.getDefault())
+     * so a device locale change is honoured rather than frozen at class-init.
+     */
+    fun formatDate(epochMillis: Long, locale: Locale = Locale.getDefault()): String =
+        SimpleDateFormat(DATE_PATTERN, locale).format(Date(epochMillis))
 
     /** Renders the given month as "November 2026". */
-    fun formatMonth(monthYear: MonthYear): String {
+    fun formatMonth(monthYear: MonthYear, locale: Locale = Locale.getDefault()): String {
         val cal = Calendar.getInstance().apply {
             set(Calendar.YEAR, monthYear.year)
             set(Calendar.MONTH, monthYear.month - 1) // Calendar months are 0-based
             set(Calendar.DAY_OF_MONTH, 1)
         }
-        return monthFormatter.format(cal.time)
+        return SimpleDateFormat(MONTH_PATTERN, locale).format(cal.time)
     }
 
     /** First millisecond of the given month (inclusive). */
