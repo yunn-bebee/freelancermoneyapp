@@ -9,13 +9,13 @@
 
 | ID | User Story | Priority (MoSCoW) | Estimate (Story Points) | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **US-01** | As a freelancer, I want to add an income transaction (amount, category, date, note) so that I can record when I get paid. | Must Have | 3 | To Do |
-| **US-02** | As a freelancer, I want to add an expense transaction so that I can track my business spending. | Must Have | 3 | To Do |
-| **US-03** | As a freelancer, I want to view a list of all my transactions sorted by date so that I can review my history. | Must Have | 5 | To Do |
-| **US-04** | As a freelancer, I want to see my total income, total expenses, and net balance for the current month. | Should Have | 3 | To Do |
-| **US-05** | As a freelancer, I want to edit or delete a transaction so that I can fix mistakes. | Should Have | 3 | To Do |
-| **US-06** | As a freelancer, I want to see a pie chart of my expenses by category so that I can understand where my money goes. | Could Have | 5 | To Do |
-| **US-07** | As a freelancer, I want to export my transactions to a CSV file so that I can share them with my accountant. | Could Have | 5 | To Do |
+| **US-01** | As a freelancer, I want to add an income transaction (amount, category, date, note) so that I can record when I get paid. | Must Have | 3 | Done |
+| **US-02** | As a freelancer, I want to add an expense transaction so that I can track my business spending. | Must Have | 3 | Done |
+| **US-03** | As a freelancer, I want to view a list of all my transactions sorted by date so that I can review my history. | Must Have | 5 | Done |
+| **US-04** | As a freelancer, I want to see my total income, total expenses, and net balance for the current month. | Should Have | 3 | Done |
+| **US-05** | As a freelancer, I want to edit or delete a transaction so that I can fix mistakes. | Should Have | 3 | Done |
+| **US-06** | As a freelancer, I want to see a pie chart of my expenses by category so that I can understand where my money goes. | Could Have | 5 | Deferred |
+| **US-07** | As a freelancer, I want to export my transactions to a CSV file so that I can share them with my accountant. | Could Have | 5 | Deferred |
 
 ---
 
@@ -30,16 +30,19 @@
 *   **Sprint Goal:** Allow users to add and view income and expense transactions.
 *   **Items Included:** US-01, US-02, US-03
 *   **Velocity Target:** 11 Story Points
+*   **Status:** ✅ Completed
 
 ### Sprint 2: Summaries & Editing (Day 4-5)
 *   **Sprint Goal:** Provide users with monthly financial summaries and the ability to manage existing records.
 *   **Items Included:** US-04, US-05
 *   **Velocity Target:** 6 Story Points
+*   **Status:** ✅ Completed (month navigation and type filters were added on top of the original "current month" wording of US-04)
 
 ### Sprint 3: Visualisation & Polish (Day 6-7)
 *   **Sprint Goal:** Add visual financial insights and prepare the final submission and report.
 *   **Items Included:** US-06 (Optional depending on time), Refactoring review, Report writing.
 *   **Velocity Target:** 5+ Story Points
+*   **Status:** Partial — refactoring and unit tests completed on branch `submission-prep`; US-06 and US-07 deferred; Task 2 report not yet written.
 
 ---
 
