@@ -38,33 +38,15 @@ object DateUtils {
     }
 
     /** First millisecond of the given month (inclusive). */
-    fun getStartOfMonth(monthYear: MonthYear): Long {
-        return Calendar.getInstance().apply {
-            set(Calendar.YEAR, monthYear.year)
-            set(Calendar.MONTH, monthYear.month - 1)
-            set(Calendar.DAY_OF_MONTH, 1)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-    }
+    fun getStartOfMonth(monthYear: MonthYear): Long = startOfMonth(monthYear).timeInMillis
 
     /** Last millisecond of the given month (inclusive). */
-    fun getEndOfMonth(monthYear: MonthYear): Long {
-        return Calendar.getInstance().apply {
-            set(Calendar.YEAR, monthYear.year)
-            set(Calendar.MONTH, monthYear.month - 1)
-            set(Calendar.DAY_OF_MONTH, 1)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            add(Calendar.MONTH, 1)                 // jump to first of next month
-            add(Calendar.MILLISECOND, -1)          // back 1 ms → last of current month
-        }.timeInMillis
-    }
+    fun getEndOfMonth(monthYear: MonthYear): Long =
+        getStartOfMonth(monthYear.next()) - 1
 
-    /** Convenience for AddTransactionActivity — start of the current calendar month. */
-    fun getStartOfCurrentMonth(): Long = getStartOfMonth(MonthYear.now())
+    private fun startOfMonth(monthYear: MonthYear): Calendar =
+        Calendar.getInstance().apply {
+            clear()
+            set(monthYear.year, monthYear.month - 1, 1)
+        }
 }

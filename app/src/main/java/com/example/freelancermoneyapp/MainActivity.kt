@@ -1,5 +1,7 @@
 package com.example.freelancermoneyapp
 
+import android.graphics.Color
+import com.example.freelancermoneyapp.ui.main.PieChartView
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -122,7 +124,8 @@ class MainActivity : AppCompatActivity() {
 
         viewModel.transactions.observe(this) { list ->
             adapter.submitList(list)
-            tvMonthSubtitle.text = "${list.size} transaction${if (list.size == 1) "" else "s"}"
+            tvMonthSubtitle.text = resources.getQuantityString(
+                R.plurals.transaction_count, list.size, list.size)
             if (list.isEmpty()) {
                 emptyState.visibility = View.VISIBLE
                 rvTransactions.visibility = View.GONE
@@ -131,6 +134,10 @@ class MainActivity : AppCompatActivity() {
                 rvTransactions.visibility = View.VISIBLE
             }
         }
+
+        var byCategory = emptyMap<String, Double>()
+        viewModel.expenseByCategory.observe(this) { byCategory = it }
+        tvExpense.setOnClickListener { showExpenseChart(byCategory) }
 
         viewModel.totalIncome.observe(this) { amount ->
             tvIncome.text = CurrencyFormatter.format(amount)
@@ -141,6 +148,31 @@ class MainActivity : AppCompatActivity() {
         viewModel.balance.observe(this) { amount ->
             tvBalance.text = CurrencyFormatter.format(amount)
         }
+    }
+
+    private fun showExpenseChart(data: Map<String, Double>) {
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.statistics)
+        if (data.isEmpty()) {
+            dialog.setMessage(R.string.no_expenses).show()
+            return
+        }
+        val colors = listOf(Color.RED, Color.BLUE, Color.GREEN, Color.MAGENTA,
+            Color.CYAN, Color.YELLOW, Color.GRAY)
+        val density = resources.displayMetrics.density
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        layout.addView(
+            PieChartView(this, data.values.toList(), colors),
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (200 * density).toInt())
+        )
+        data.entries.forEachIndexed { i, (category, amount) ->
+            layout.addView(TextView(this).apply {
+                text = "● $category: ${CurrencyFormatter.format(amount)}"
+                setTextColor(colors[i % colors.size])
+                setPadding((24 * density).toInt(), 8, 0, 8)
+            })
+        }
+        dialog.setView(layout).show()
     }
 
     private fun openEditScreen(transaction: Transaction) {

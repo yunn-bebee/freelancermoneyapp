@@ -85,14 +85,6 @@ class DateUtilsTest {
     }
 
     @Test
-    fun `getStartOfCurrentMonth matches start of MonthYear now`() {
-        assertEquals(
-            DateUtils.getStartOfMonth(MonthYear.now()),
-            DateUtils.getStartOfCurrentMonth()
-        )
-    }
-
-    @Test
     fun `start of month is before end of month`() {
         val month = MonthYear(2026, 4)
         assertTrue(DateUtils.getStartOfMonth(month) < DateUtils.getEndOfMonth(month))

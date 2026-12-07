@@ -7,7 +7,6 @@ import com.example.freelancermoneyapp.data.local.entity.TransactionType
 
 class TransactionRepository(private val transactionDao: TransactionDao) {
 
-    val allTransactions: LiveData<List<Transaction>> = transactionDao.getAllTransactions()
 
     fun getTransactionsBetween(start: Long, end: Long): LiveData<List<Transaction>> =
         transactionDao.getTransactionsBetween(start, end)
@@ -24,13 +23,6 @@ class TransactionRepository(private val transactionDao: TransactionDao) {
 
     fun getTotalExpenseBetween(start: Long, end: Long): LiveData<Double?> =
         transactionDao.getTotalExpenseBetween(start, end)
-
-    // Kept for AddTransactionViewModel compatibility
-    fun getTotalIncomeSince(startDate: Long): LiveData<Double?> =
-        transactionDao.getTotalIncomeSince(startDate)
-
-    fun getTotalExpenseSince(startDate: Long): LiveData<Double?> =
-        transactionDao.getTotalExpenseSince(startDate)
 
     suspend fun insert(transaction: Transaction): Long = transactionDao.insert(transaction)
     suspend fun update(transaction: Transaction) = transactionDao.update(transaction)

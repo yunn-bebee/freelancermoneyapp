@@ -53,6 +53,18 @@ class MainViewModel(private val repository: TransactionRepository) : ViewModel()
         addSource(totalExpense) { expense = it; value = income - expense }
     }
 
+    /** Expense totals per category for the selected month. */
+    val expenseByCategory: LiveData<Map<String, Double>> = _filterState.switchMap { state ->
+        repository.getTransactionsBetween(
+            DateUtils.getStartOfMonth(state.monthYear),
+            DateUtils.getEndOfMonth(state.monthYear)
+        ).map { list ->
+            list.filter { it.type == TransactionType.EXPENSE }
+                .groupBy { it.category }
+                .mapValues { entry -> entry.value.sumOf { it.amount } }
+        }
+    }
+
     fun navigateMonth(direction: Int) {
         val current = _filterState.value ?: return
         val newMonth = when (direction) {

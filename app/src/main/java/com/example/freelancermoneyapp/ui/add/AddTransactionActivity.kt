@@ -31,6 +31,7 @@ class AddTransactionActivity : AppCompatActivity() {
 
     companion object {
         /** Intent extra key. Long value = editing existing; absent = adding new. */
+        private const val STATE_DATE = "state_date"
         const val EXTRA_TRANSACTION_ID = "extra_transaction_id"
     }
 
@@ -53,9 +54,15 @@ class AddTransactionActivity : AppCompatActivity() {
 
         setupToolbar()
         initViewModel()
+        savedInstanceState?.let { selectedDate = it.getLong(STATE_DATE, selectedDate) }
         setupViews()
         observeViewModel()
-        handleEditModeIfNeeded()
+        handleEditModeIfNeeded(savedInstanceState != null)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_DATE, selectedDate)
     }
 
     private fun initViewModel() {
@@ -105,12 +112,12 @@ class AddTransactionActivity : AppCompatActivity() {
      * into edit mode and asks it to load the existing data. Otherwise, leaves the form
      * at its defaults for a new transaction.
      */
-    private fun handleEditModeIfNeeded() {
+    private fun handleEditModeIfNeeded(restored: Boolean) {
         val id = intent.getLongExtra(EXTRA_TRANSACTION_ID, -1L)
         if (id != -1L) {
             // Rename the action bar to reflect mode
             supportActionBar?.title = getString(R.string.edit_transaction_title)
-            viewModel.loadForEdit(id)
+            viewModel.loadForEdit(id, restored)
         } else {
             supportActionBar?.title = getString(R.string.add_transaction_title)
         }
@@ -148,7 +155,10 @@ class AddTransactionActivity : AppCompatActivity() {
     private fun observeViewModel() {
         // Pre-fill the form once the edit-mode transaction loads.
         viewModel.loadedTransaction.observe(this) { transaction ->
-            transaction?.let { populateForm(it) }
+            transaction?.let {
+                populateForm(it)
+                viewModel.onFormPopulated()
+            }
         }
 
         viewModel.saveResult.observe(this) { result ->

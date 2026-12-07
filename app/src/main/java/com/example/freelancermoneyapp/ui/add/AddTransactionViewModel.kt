@@ -60,11 +60,17 @@ class AddTransactionViewModel(
      * Loads an existing transaction for editing.
      * Called from the Activity's onCreate when the Intent carries an id.
      */
-    fun loadForEdit(id: Long) {
+    fun loadForEdit(id: Long, restored: Boolean = false) {
         editingId = id
+        if (restored) return // keep what the user has already typed
         viewModelScope.launch {
             _loadedTransaction.value = repository.getById(id)
         }
+    }
+
+    /** Stops a recreated Activity from re-applying the stored values. */
+    fun onFormPopulated() {
+        _loadedTransaction.value = null
     }
 
     fun saveTransaction(

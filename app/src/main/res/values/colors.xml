@@ -12,7 +12,6 @@
     <color name="surface_background_dark">#0C0132</color>
 
     <color name="surface_card">#FFFFFF</color>
-    <color name="surface_card_dark">#6D69E1</color>
 
     <!-- Text -->
     <color name="text_primary">#111827</color>

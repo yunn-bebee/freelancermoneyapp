@@ -73,7 +73,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/next_month"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_chevon_right" />
+                android:src="@drawable/ic_chevron_right" />
         </LinearLayout>
 
         <!-- Summary cards -->

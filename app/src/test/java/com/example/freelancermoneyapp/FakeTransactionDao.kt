@@ -77,11 +77,9 @@ class FakeTransactionDao : TransactionDao {
     override suspend fun getTransactionById(id: Long): Transaction? =
         items.firstOrNull { it.id == id }
 
-    override fun getTotalIncomeSince(startDate: Long): LiveData<Double?> =
-        trackedLiveData { sumOrNull(TransactionType.INCOME) { it.date >= startDate } }
 
-    override fun getTotalExpenseSince(startDate: Long): LiveData<Double?> =
-        trackedLiveData { sumOrNull(TransactionType.EXPENSE) { it.date >= startDate } }
+
+
 
     override fun getTransactionsBetween(start: Long, end: Long): LiveData<List<Transaction>> =
         trackedLiveData {
