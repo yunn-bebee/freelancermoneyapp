@@ -12,15 +12,12 @@ import java.util.Locale
  */
 object CsvExporter {
 
-    private val dateFormat = ThreadLocal.withInitial {
-        SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    }
-
     fun toCsv(transactions: List<Transaction>): String {
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val sb = StringBuilder()
         sb.append("Date,Type,Category,Amount,Note\n")
         transactions.forEach { t ->
-            val date = dateFormat.get()?.format(Date(t.date)) ?: ""
+            val date = dateFormat.format(Date(t.date))
             val note = escapeCsv(t.note)
             sb.append("$date,${t.type},${t.category},${t.amount},$note\n")
         }

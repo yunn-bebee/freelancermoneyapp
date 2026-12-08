@@ -1,7 +1,6 @@
 package com.example.freelancermoneyapp
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -12,6 +11,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import androidx.core.graphics.toColorInt
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -29,10 +29,6 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import java.io.File
 import java.io.FileWriter
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import androidx.core.graphics.toColorInt
 
 class MainActivity : AppCompatActivity() {
 
@@ -152,6 +148,7 @@ class MainActivity : AppCompatActivity() {
         var incomeByCat = emptyMap<String, Double>()
         viewModel.expenseByCategory.observe(this) { expenseByCat = it }
         viewModel.incomeByCategory.observe(this) { incomeByCat = it }
+        viewModel.allMonthTransactions.observe(this) { }
 
         btnCharts.setOnClickListener { showCategoryCharts(incomeByCat, expenseByCat) }
         btnExport.setOnClickListener { exportCurrentMonthCsv() }
@@ -182,14 +179,14 @@ class MainActivity : AppCompatActivity() {
                 return
             }
             val colors = listOf(
-                "#4CAF50".toColorInt(), // green
-                "#2196F3".toColorInt(), // blue
-                "#FF9800".toColorInt(), // orange
-                "#E91E63".toColorInt(), // pink
-                "#9C27B0".toColorInt(), // purple
-                "#00BCD4".toColorInt(), // cyan
-                "#795548".toColorInt(), // brown
-                "#607D8B".toColorInt()  // blue-grey
+                "#4CAF50".toColorInt(),
+                "#2196F3".toColorInt(),
+                "#FF9800".toColorInt(),
+                "#E91E63".toColorInt(),
+                "#9C27B0".toColorInt(),
+                "#00BCD4".toColorInt(),
+                "#795548".toColorInt(),
+                "#607D8B".toColorInt()
             )
             layout.addView(
                 PieChartView(this, data.values.toList(), colors),
@@ -221,7 +218,7 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-private fun exportCurrentMonthCsv() {
+    private fun exportCurrentMonthCsv() {
         val transactions = viewModel.allMonthTransactions.value ?: emptyList()
         if (transactions.isEmpty()) {
             Toast.makeText(this, R.string.nothing_to_export, Toast.LENGTH_SHORT).show()
