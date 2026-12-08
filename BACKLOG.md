@@ -14,8 +14,8 @@
 | **US-03** | As a freelancer, I want to view a list of all my transactions sorted by date so that I can review my history. | Must Have | 5 | Done |
 | **US-04** | As a freelancer, I want to see my total income, total expenses, and net balance for the current month. | Should Have | 3 | Done |
 | **US-05** | As a freelancer, I want to edit or delete a transaction so that I can fix mistakes. | Should Have | 3 | Done |
-| **US-06** | As a freelancer, I want to see a pie chart of my expenses by category so that I can understand where my money goes. | Could Have | 5 | Deferred |
-| **US-07** | As a freelancer, I want to export my transactions to a CSV file so that I can share them with my accountant. | Could Have | 5 | Deferred |
+| **US-06** | As a freelancer, I want to see a pie chart of my expenses by category so that I can understand where my money goes. | Could Have | 5 | Done |
+| **US-07** | As a freelancer, I want to export my transactions to a CSV file so that I can share them with my accountant. | Could Have | 5 | Done |
 
 ---
 

@@ -1,15 +1,16 @@
 package com.example.freelancermoneyapp
 
-import android.graphics.Color
-import com.example.freelancermoneyapp.ui.main.PieChartView
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -18,12 +19,19 @@ import com.example.freelancermoneyapp.data.local.entity.Transaction
 import com.example.freelancermoneyapp.ui.add.AddTransactionActivity
 import com.example.freelancermoneyapp.ui.main.MainViewModel
 import com.example.freelancermoneyapp.ui.main.MainViewModelFactory
+import com.example.freelancermoneyapp.ui.main.PieChartView
 import com.example.freelancermoneyapp.ui.main.TransactionAdapter
 import com.example.freelancermoneyapp.util.CurrencyFormatter
 import com.example.freelancermoneyapp.util.DateUtils
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import java.io.File
+import java.io.FileWriter
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import androidx.core.graphics.toColorInt
 
 class MainActivity : AppCompatActivity() {
 
@@ -34,6 +42,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvMonthSubtitle: TextView
     private lateinit var btnPrevMonth: ImageButton
     private lateinit var btnNextMonth: ImageButton
+    private lateinit var btnCharts: ImageButton
+    private lateinit var btnExport: ImageButton
     private lateinit var rvTransactions: RecyclerView
     private lateinit var emptyState: LinearLayout
     private lateinit var fabAdd: FloatingActionButton
@@ -66,6 +76,8 @@ class MainActivity : AppCompatActivity() {
         tvMonthSubtitle = findViewById(R.id.tvMonthSubtitle)
         btnPrevMonth = findViewById(R.id.btnPrevMonth)
         btnNextMonth = findViewById(R.id.btnNextMonth)
+        btnCharts = findViewById(R.id.btnCharts)
+        btnExport = findViewById(R.id.btnExport)
         rvTransactions = findViewById(R.id.rvTransactions)
         emptyState = findViewById(R.id.emptyState)
         fabAdd = findViewById(R.id.fabAdd)
@@ -135,9 +147,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        var byCategory = emptyMap<String, Double>()
-        viewModel.expenseByCategory.observe(this) { byCategory = it }
-        tvExpense.setOnClickListener { showExpenseChart(byCategory) }
+        var expenseByCat = emptyMap<String, Double>()
+        var incomeByCat = emptyMap<String, Double>()
+        viewModel.expenseByCategory.observe(this) { expenseByCat = it }
+        viewModel.incomeByCategory.observe(this) { incomeByCat = it }
+
+        btnCharts.setOnClickListener { showCategoryCharts(incomeByCat, expenseByCat) }
+        btnExport.setOnClickListener { exportCurrentMonthCsv() }
 
         viewModel.totalIncome.observe(this) { amount ->
             tvIncome.text = CurrencyFormatter.format(amount)
@@ -150,29 +166,85 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showExpenseChart(data: Map<String, Double>) {
-        val dialog = AlertDialog.Builder(this).setTitle(R.string.statistics)
-        if (data.isEmpty()) {
-            dialog.setMessage(R.string.no_expenses).show()
-            return
-        }
-        val colors = listOf(Color.RED, Color.BLUE, Color.GREEN, Color.MAGENTA,
-            Color.CYAN, Color.YELLOW, Color.GRAY)
+    private fun showCategoryCharts(income: Map<String, Double>, expense: Map<String, Double>) {
         val density = resources.displayMetrics.density
         val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        layout.addView(
-            PieChartView(this, data.values.toList(), colors),
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, (200 * density).toInt())
-        )
-        data.entries.forEachIndexed { i, (category, amount) ->
+
+        fun addSection(titleRes: Int, data: Map<String, Double>, emptyRes: Int) {
             layout.addView(TextView(this).apply {
-                text = "● $category: ${CurrencyFormatter.format(amount)}"
-                setTextColor(colors[i % colors.size])
-                setPadding((24 * density).toInt(), 8, 0, 8)
+                text = getString(titleRes)
+                setPadding(0, (16 * density).toInt(), 0, 8)
+                textSize = 16f
             })
+            if (data.isEmpty()) {
+                layout.addView(TextView(this).apply { text = getString(emptyRes) })
+                return
+            }
+            val colors = listOf(
+                "#4CAF50".toColorInt(), // green
+                "#2196F3".toColorInt(), // blue
+                "#FF9800".toColorInt(), // orange
+                "#E91E63".toColorInt(), // pink
+                "#9C27B0".toColorInt(), // purple
+                "#00BCD4".toColorInt(), // cyan
+                "#795548".toColorInt(), // brown
+                "#607D8B".toColorInt()  // blue-grey
+            )
+            layout.addView(
+                PieChartView(this, data.values.toList(), colors),
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    (180 * density).toInt()
+                )
+            )
+            data.entries.forEachIndexed { i, (category, amount) ->
+                layout.addView(TextView(this).apply {
+                    text = "● $category: ${CurrencyFormatter.format(amount)}"
+                    setTextColor(colors[i % colors.size])
+                    setPadding((16 * density).toInt(), 4, 0, 4)
+                })
+            }
         }
-        dialog.setView(layout).show()
+
+        addSection(R.string.income_by_category, income, R.string.no_income)
+        addSection(R.string.expense_by_category, expense, R.string.no_expenses)
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.charts_title)
+            .setView(layout)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun exportCurrentMonthCsv() {
+        val transactions = viewModel.transactions.value ?: emptyList()
+        if (transactions.isEmpty()) {
+            Toast.makeText(this, R.string.export_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            val fileName = "transactions_${System.currentTimeMillis()}.csv"
+            val file = File(cacheDir, fileName)
+            FileWriter(file).use { writer ->
+                writer.append("Date,Type,Category,Amount,Note\n")
+                val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                transactions.forEach { t ->
+                    val date = sdf.format(Date(t.date))
+                    val note = t.note.replace("\"", "\"\"").replace("\n", " ")
+                    writer.append("$date,${t.type},${t.category},${t.amount},\"$note\"\n")
+                }
+            }
+            val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+            val share = Intent(Intent.ACTION_SEND).apply {
+                type = "text/csv"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(share, getString(R.string.export_csv)))
+            Toast.makeText(this, R.string.export_success, Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.export_failed, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun openEditScreen(transaction: Transaction) {

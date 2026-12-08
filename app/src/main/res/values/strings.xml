@@ -49,6 +49,13 @@
     <string name="empty_state_subtitle">Tap the + button to record your first income or expense</string>
     <string name="statistics">Statistics</string>
     <string name="no_expenses">No expenses this month</string>
+    <string name="no_income">No income this month</string>
+    <string name="export_csv">Export CSV</string>
+    <string name="export_success">Transactions exported</string>
+    <string name="export_failed">Could not export</string>
+    <string name="charts_title">Category breakdown</string>
+    <string name="income_by_category">Income by category</string>
+    <string name="expense_by_category">Expense by category</string>
     <plurals name="transaction_count">
         <item quantity="one">%d transaction</item>
         <item quantity="other">%d transactions</item>

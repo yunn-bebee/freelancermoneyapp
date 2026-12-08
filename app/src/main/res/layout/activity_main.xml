@@ -74,6 +74,24 @@
                 android:contentDescription="@string/next_month"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_chevron_right" />
+
+            <ImageButton
+                android:id="@+id/btnCharts"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/statistics"
+                android:scaleType="centerInside"
+                android:src="@android:drawable/ic_menu_info_details" />
+
+            <ImageButton
+                android:id="@+id/btnExport"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/export_csv"
+                android:scaleType="centerInside"
+                android:src="@android:drawable/ic_menu_share" />
         </LinearLayout>
 
         <!-- Summary cards -->

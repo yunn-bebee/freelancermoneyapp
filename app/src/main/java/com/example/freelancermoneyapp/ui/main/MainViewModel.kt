@@ -65,6 +65,18 @@ class MainViewModel(private val repository: TransactionRepository) : ViewModel()
         }
     }
 
+    /** Income totals per category for the selected month. */
+    val incomeByCategory: LiveData<Map<String, Double>> = _filterState.switchMap { state ->
+        repository.getTransactionsBetween(
+            DateUtils.getStartOfMonth(state.monthYear),
+            DateUtils.getEndOfMonth(state.monthYear)
+        ).map { list ->
+            list.filter { it.type == TransactionType.INCOME }
+                .groupBy { it.category }
+                .mapValues { entry -> entry.value.sumOf { it.amount } }
+        }
+    }
+
     fun navigateMonth(direction: Int) {
         val current = _filterState.value ?: return
         val newMonth = when (direction) {
