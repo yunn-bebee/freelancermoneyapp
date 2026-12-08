@@ -34,6 +34,13 @@ class MainViewModel(private val repository: TransactionRepository) : ViewModel()
         }
     }
 
+    /** All transactions for the selected month, ignoring type filter. Used for CSV export. */
+    val allMonthTransactions: LiveData<List<Transaction>> = _filterState.switchMap { state ->
+        val start = DateUtils.getStartOfMonth(state.monthYear)
+        val end = DateUtils.getEndOfMonth(state.monthYear)
+        repository.getTransactionsBetween(start, end)
+    }
+
     val totalIncome: LiveData<Double> = _filterState.switchMap { state ->
         val start = DateUtils.getStartOfMonth(state.monthYear)
         val end = DateUtils.getEndOfMonth(state.monthYear)
@@ -53,29 +60,21 @@ class MainViewModel(private val repository: TransactionRepository) : ViewModel()
         addSource(totalExpense) { expense = it; value = income - expense }
     }
 
-    /** Expense totals per category for the selected month. */
-    val expenseByCategory: LiveData<Map<String, Double>> = _filterState.switchMap { state ->
-        repository.getTransactionsBetween(
-            DateUtils.getStartOfMonth(state.monthYear),
-            DateUtils.getEndOfMonth(state.monthYear)
-        ).map { list ->
-            list.filter { it.type == TransactionType.EXPENSE }
-                .groupBy { it.category }
-                .mapValues { entry -> entry.value.sumOf { it.amount } }
+    /** Totals per category for a given type in the selected month. */
+    private fun totalsByCategory(type: TransactionType): LiveData<Map<String, Double>> =
+        _filterState.switchMap { state ->
+            repository.getTransactionsBetween(
+                DateUtils.getStartOfMonth(state.monthYear),
+                DateUtils.getEndOfMonth(state.monthYear)
+            ).map { list ->
+                list.filter { it.type == type }
+                    .groupBy { it.category }
+                    .mapValues { entry -> entry.value.sumOf { it.amount } }
+            }
         }
-    }
 
-    /** Income totals per category for the selected month. */
-    val incomeByCategory: LiveData<Map<String, Double>> = _filterState.switchMap { state ->
-        repository.getTransactionsBetween(
-            DateUtils.getStartOfMonth(state.monthYear),
-            DateUtils.getEndOfMonth(state.monthYear)
-        ).map { list ->
-            list.filter { it.type == TransactionType.INCOME }
-                .groupBy { it.category }
-                .mapValues { entry -> entry.value.sumOf { it.amount } }
-        }
-    }
+    val expenseByCategory: LiveData<Map<String, Double>> = totalsByCategory(TransactionType.EXPENSE)
+    val incomeByCategory: LiveData<Map<String, Double>> = totalsByCategory(TransactionType.INCOME)
 
     fun navigateMonth(direction: Int) {
         val current = _filterState.value ?: return

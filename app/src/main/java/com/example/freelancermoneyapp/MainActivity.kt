@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -209,31 +210,28 @@ class MainActivity : AppCompatActivity() {
         addSection(R.string.income_by_category, income, R.string.no_income)
         addSection(R.string.expense_by_category, expense, R.string.no_expenses)
 
+        val scroll = ScrollView(this).apply {
+            addView(layout)
+        }
+
         AlertDialog.Builder(this)
             .setTitle(R.string.charts_title)
-            .setView(layout)
+            .setView(scroll)
             .setPositiveButton(android.R.string.ok, null)
             .show()
     }
 
-    private fun exportCurrentMonthCsv() {
-        val transactions = viewModel.transactions.value ?: emptyList()
+private fun exportCurrentMonthCsv() {
+        val transactions = viewModel.allMonthTransactions.value ?: emptyList()
         if (transactions.isEmpty()) {
-            Toast.makeText(this, R.string.export_failed, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.nothing_to_export, Toast.LENGTH_SHORT).show()
             return
         }
         try {
+            val csv = com.example.freelancermoneyapp.util.CsvExporter.toCsv(transactions)
             val fileName = "transactions_${System.currentTimeMillis()}.csv"
             val file = File(cacheDir, fileName)
-            FileWriter(file).use { writer ->
-                writer.append("Date,Type,Category,Amount,Note\n")
-                val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-                transactions.forEach { t ->
-                    val date = sdf.format(Date(t.date))
-                    val note = t.note.replace("\"", "\"\"").replace("\n", " ")
-                    writer.append("$date,${t.type},${t.category},${t.amount},\"$note\"\n")
-                }
-            }
+            FileWriter(file).use { it.write(csv) }
             val uri = FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
             val share = Intent(Intent.ACTION_SEND).apply {
                 type = "text/csv"
@@ -241,7 +239,6 @@ class MainActivity : AppCompatActivity() {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(Intent.createChooser(share, getString(R.string.export_csv)))
-            Toast.makeText(this, R.string.export_success, Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
             Toast.makeText(this, R.string.export_failed, Toast.LENGTH_SHORT).show()
         }

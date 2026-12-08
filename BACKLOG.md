@@ -42,7 +42,7 @@
 *   **Sprint Goal:** Add visual financial insights and prepare the final submission and report.
 *   **Items Included:** US-06 (Optional depending on time), Refactoring review, Report writing.
 *   **Velocity Target:** 5+ Story Points
-*   **Status:** Partial — refactoring and unit tests completed on branch `submission-prep`; US-06 and US-07 deferred; Task 2 report not yet written.
+*   **Status:** Completed — US-06 (donut charts for income and expense by category) and US-07 (CSV export of the full month) implemented and unit-tested. Review fixes applied (ScrollView, whole-month export, CsvExporter). Task 2 report still needs updating to reflect the new features.
 
 ---
 

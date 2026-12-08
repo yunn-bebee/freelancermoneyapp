@@ -61,7 +61,7 @@ This document records the Sprint Retrospectives, reflecting on what went well, w
 **Action Items for Sprint 3:**
 *   Fix the remaining smells (typed save errors, thread-safe formatters, two-decimal form amounts) before writing the report so the report can cite real evidence.
 *   Move and expand unit tests (`MoneyValidatorTest` into `app/src/test/`, plus DateUtils, CurrencyFormatter, MonthYear, and ViewModel tests).
-*   Treat US-06 (pie chart) and US-07 (CSV export) as optional Could Haves and defer them if time is needed for quality and the report.
+*   US-06 (category charts) and US-07 (CSV export) were later implemented and refined.
 
 ---
 
@@ -71,18 +71,20 @@ This document records the Sprint Retrospectives, reflecting on what went well, w
 **What Went Well?**
 *   On branch `submission-prep`, hardcoded save errors were replaced with a `SaveError` sealed class mapped in the Activity to `strings.xml` (`dfa656e`, 4 December 2026).
 *   `DateUtils` and `CurrencyFormatter` now create formatters per call and read the locale at call time; the edit form uses `CurrencyFormatter.formatPlain()` so amounts show two decimal places (`55df83e`, 4 December 2026).
-*   `MoneyValidatorTest` was moved from `androidTest/` to `test/` and expanded; `MainViewModelTest` and `AddTransactionViewModelTest` were added with `FakeTransactionDao`, `InstantTaskExecutorRule`, and `coroutines-test`. `./gradlew testDebugUnitTest` passed 48 tests on this branch.
-*   Deferring US-06 and US-07 left time to finish Must/Should haves and the quality work instead of starting a chart or export that could not be finished well.
+*   `MoneyValidatorTest` was moved from `androidTest/` to `test/` and expanded; `MainViewModelTest` and `AddTransactionViewModelTest` were added with `FakeTransactionDao`, `InstantTaskExecutorRule`, and `coroutines-test`.
+*   US-06 implemented: donut charts for both income and expense by category, shown from a clear Charts button. Dialog content is wrapped in a `ScrollView` so it remains usable on smaller screens.
+*   US-07 implemented: CSV export of the full selected month (ignores the type filter). CSV generation lives in `CsvExporter` (util) and is covered by unit tests for quotes and commas in notes.
+*   Review feedback addressed: whole-month export, clearer empty-state message (“Nothing to export”), success toast removed, duplicated category logic consolidated.
 
 **What Didn't Go Well?**
-*   US-06 (pie chart) was not implemented. The only related leftovers are unused string resources `statistics` and `menu_statistics` in `strings.xml`; there is no chart screen or menu wiring.
-*   US-07 (CSV export) was not implemented either — only a comment on `CurrencyFormatter` still refers to a future exporter.
-*   The 2500-word Task 2 report is still outstanding; this sprint delivered refactoring, tests, and backlog/retrospective updates rather than the report itself.
+*   The 2500-word Task 2 report still needs updating — it currently describes US-06 and US-07 as deferred.
+*   Chart text sizes are still in raw pixels; dark-mode centre colour is hard-coded white (noted for later polish).
+*   No instrumented UI tests for the charts or export flow.
 
 **Final Project Reflection:**
-*   MoSCoW helped when time ran short: Must and Should stories (US-01 to US-05) were completed, and the Could Haves (US-06, US-07) were deferred rather than half-built.
-*   Several later fixes existed because early extracts (`DateUtils`, `CurrencyFormatter`) still had thread-safety and locale issues, and the first `MoneyValidator` tests were in the wrong source set. Logging those smells and covering them with unit tests makes the design-patterns and refactoring sections of the report easier to evidence.
-*   Planned one-day sprints slipped on the calendar, but the backlog and this retrospective still show what was actually delivered in each increment. GitHub Actions CI remains configured for `main` / `develop`. The refactoring and test work was later pushed to `develop` (`fac7efc`).
+*   MoSCoW was useful: Must and Should stories (US-01 to US-05) were completed first, then the Could Haves (US-06, US-07) were added once the core was stable.
+*   Moving CSV logic into a pure `CsvExporter` and unit-testing it kept the Activity thin and made the MVVM claim stronger.
+*   Planned one-day sprints slipped on the calendar, but the backlog and this retrospective still show what was actually delivered in each increment. GitHub Actions CI remains configured for `main` / `develop`.
 
 ---
 
@@ -97,4 +99,4 @@ This document records the Sprint Retrospectives, reflecting on what went well, w
 
 **What was not done?**
 *   These changes were checked by inspecting the layouts and themes and by running `./gradlew testDebugUnitTest`. There is no emulator screenshot or device log in the repository for the new dark theme.
-*   US-06 and US-07 remain deferred. The existing row-tap edit flow was not replaced.
+*   US-06 and US-07 are now implemented (charts + CSV export). The existing row-tap edit flow remains.
