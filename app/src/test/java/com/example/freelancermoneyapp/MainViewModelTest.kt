@@ -63,6 +63,29 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `expenseByCategory counts only this month's expenses`() {
+        val totals = viewModel.expenseByCategory.getOrAwaitValue()
+        assertEquals(mapOf("Software Subscription" to 40.0), totals)
+    }
+
+    @Test
+    fun `incomeByCategory adds up amounts in the same category`() {
+        fakeDao.seed(
+            *fakeDao.allItems().toTypedArray(),
+            Transaction(
+                id = 4,
+                amount = 50.0,
+                type = TransactionType.INCOME,
+                category = "Client Payment",
+                date = thisMonthDate,
+                note = "second payment"
+            )
+        )
+        val second = MainViewModel(TransactionRepository(fakeDao))
+        assertEquals(mapOf("Client Payment" to 150.0), second.incomeByCategory.getOrAwaitValue())
+    }
+
+    @Test
     fun `default filter is the current month and ALL`() {
         val state = viewModel.filterState.getOrAwaitValue()
         assertEquals(thisMonth, state.monthYear)

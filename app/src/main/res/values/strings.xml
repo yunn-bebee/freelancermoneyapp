@@ -12,7 +12,7 @@
     <string name="note_optional">Note (optional)</string>
     <string name="save_transaction">Save Transaction</string>
     <string name="transaction_saved">Transaction saved</string>
-    <string name="error_invalid_amount">Enter a valid amount between 0.01 and 1,000,000</string>
+    <string name="error_invalid_amount">Enter a whole amount between 1 and 1,000,000,000</string>
     <string name="error_missing_category">Please select a category</string>
     <string name="error_could_not_save">Could not save the transaction</string>
     <string name="error_could_not_save_with_reason">Could not save: %1$s</string>
@@ -29,7 +29,7 @@
     </string-array>
         <!-- Main screen -->
         <string name="balance">Balance</string>
-        <string name="zero_amount">0.00</string>
+        <string name="zero_amount">0</string>
         <string name="empty_state_message">No transactions yet.\nTap + to add your first one.</string>
         <string name="add_transaction">Add transaction</string>
         <string name="delete_transaction">Delete transaction</string>

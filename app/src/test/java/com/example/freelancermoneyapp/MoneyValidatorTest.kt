@@ -8,23 +8,18 @@ import org.junit.Test
 class MoneyValidatorTest {
 
     @Test
-    fun `valid amount returns true`() {
-        assertTrue(MoneyValidator.isValid("100.50"))
-    }
-
-    @Test
-    fun `integer amount returns true`() {
-        assertTrue(MoneyValidator.isValid("50"))
+    fun `whole amount returns true`() {
+        assertTrue(MoneyValidator.isValid("100500"))
     }
 
     @Test
     fun `minimum valid amount returns true`() {
-        assertTrue(MoneyValidator.isValid("0.01"))
+        assertTrue(MoneyValidator.isValid("1"))
     }
 
     @Test
     fun `maximum valid amount returns true`() {
-        assertTrue(MoneyValidator.isValid("1000000"))
+        assertTrue(MoneyValidator.isValid("1000000000"))
     }
 
     @Test
@@ -33,13 +28,14 @@ class MoneyValidatorTest {
     }
 
     @Test
-    fun `amount below minimum returns false`() {
-        assertFalse(MoneyValidator.isValid("0.009"))
+    fun `amount above maximum returns false`() {
+        assertFalse(MoneyValidator.isValid("1000000001"))
     }
 
     @Test
-    fun `amount above maximum returns false`() {
-        assertFalse(MoneyValidator.isValid("1000000.01"))
+    fun `decimal amount returns false`() {
+        assertFalse(MoneyValidator.isValid("100.50"))
+        assertFalse(MoneyValidator.isValid("0.5"))
     }
 
     @Test

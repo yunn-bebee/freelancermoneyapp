@@ -26,7 +26,7 @@ class CsvExporterTest {
             note = "Simple note"
         )
         val csv = CsvExporter.toCsv(listOf(t))
-        assertTrue(csv.contains("INCOME,Client,100.0,Simple note"))
+        assertTrue(csv.contains("INCOME,Client,100,Simple note"))
     }
 
     @Test

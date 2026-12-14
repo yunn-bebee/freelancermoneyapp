@@ -1,6 +1,7 @@
 package com.example.freelancermoneyapp.util
 
 import java.text.NumberFormat
+import java.util.Currency
 import java.util.Locale
 
 /**
@@ -16,13 +17,17 @@ import java.util.Locale
  */
 object CurrencyFormatter {
 
-    /** Returns a locale-appropriate currency string, e.g. "£42.50". */
+    /** Whole Myanmar kyat in the given locale's style, with no decimals. */
     fun format(amount: Double, locale: Locale = Locale.getDefault()): String =
-        NumberFormat.getCurrencyInstance(locale).format(amount)
+        NumberFormat.getCurrencyInstance(locale).apply {
+            currency = Currency.getInstance("MMK")
+            minimumFractionDigits = 0
+            maximumFractionDigits = 0
+        }.format(amount)
 
     /**
-     * Two-decimal plain amount for form fields, always using a '.' decimal separator
+     * Plain whole amount for form fields and CSV, with no grouping or exponent,
      * so the value round-trips through MoneyValidator / String.toDouble().
      */
-    fun formatPlain(amount: Double): String = String.format(Locale.US, "%.2f", amount)
+    fun formatPlain(amount: Double): String = String.format(Locale.US, "%.0f", amount)
 }

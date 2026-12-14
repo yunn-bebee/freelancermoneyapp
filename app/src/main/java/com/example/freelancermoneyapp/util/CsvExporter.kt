@@ -19,7 +19,7 @@ object CsvExporter {
         transactions.forEach { t ->
             val date = dateFormat.format(Date(t.date))
             val note = escapeCsv(t.note)
-            sb.append("$date,${t.type},${t.category},${t.amount},$note\n")
+            sb.append("$date,${t.type},${t.category},${CurrencyFormatter.formatPlain(t.amount)},$note\n")
         }
         return sb.toString()
     }

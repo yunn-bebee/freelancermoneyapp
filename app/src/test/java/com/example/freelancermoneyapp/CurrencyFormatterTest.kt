@@ -1,40 +1,43 @@
 package com.example.freelancermoneyapp
 
 import com.example.freelancermoneyapp.util.CurrencyFormatter
+import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Locale
 
 class CurrencyFormatterTest {
 
     @Test
-    fun `format uses the US currency symbol and two decimals`() {
-        assertEquals("$42.50", CurrencyFormatter.format(42.5, Locale.US))
+    fun `format shows whole kyat with no decimals`() {
+        val formatted = CurrencyFormatter.format(42500.0, Locale.US)
+        assertTrue(formatted.contains("42,500"))
+        assertFalse(formatted.contains("."))
     }
 
     @Test
-    fun `format zero amount`() {
-        assertEquals("$0.00", CurrencyFormatter.format(0.0, Locale.US))
+    fun `format zero amount has no decimals`() {
+        val formatted = CurrencyFormatter.format(0.0, Locale.US)
+        assertTrue(formatted.contains("0"))
+        assertFalse(formatted.contains("."))
     }
 
     @Test
-    fun `format groups thousands in the US locale`() {
-        assertEquals("$1,000.00", CurrencyFormatter.format(1000.0, Locale.US))
+    fun `format groups thousands`() {
+        assertTrue(CurrencyFormatter.format(1_000_000.0, Locale.US).contains("1,000,000"))
     }
 
     @Test
-    fun `format uses the UK pound symbol`() {
-        val formatted = CurrencyFormatter.format(42.5, Locale.UK)
-        assertTrue(formatted.contains("42.50"))
-        assertTrue(formatted.contains("£"))
+    fun `formatPlain writes a whole number with no grouping`() {
+        assertEquals("10", CurrencyFormatter.formatPlain(10.0))
+        assertEquals("1000", CurrencyFormatter.formatPlain(1000.0))
+        assertEquals("1000000000", CurrencyFormatter.formatPlain(1_000_000_000.0))
     }
 
     @Test
-    fun `formatPlain always uses two decimal places`() {
-        assertEquals("10.50", CurrencyFormatter.formatPlain(10.5))
-        assertEquals("10.00", CurrencyFormatter.formatPlain(10.0))
-        assertEquals("0.01", CurrencyFormatter.formatPlain(0.01))
-        assertEquals("1000.00", CurrencyFormatter.formatPlain(1000.0))
+    fun `whole amounts add up exactly`() {
+        val total = (1..1000).sumOf { 100_000.0 + it }
+        assertEquals(100_500_500.0, total, 0.0)
     }
 }

@@ -49,7 +49,7 @@ class AddTransactionViewModelTest {
 
     @Test
     fun `blank category posts MissingCategory and does not insert`() {
-        viewModel.saveTransaction("50.00", TransactionType.INCOME, "  ", date, "")
+        viewModel.saveTransaction("50000", TransactionType.INCOME, "  ", date, "")
         val result = viewModel.saveResult.getOrAwaitValue()
         assertTrue(result is SaveResult.Error)
         assertEquals(SaveError.MissingCategory, (result as SaveResult.Error).error)
@@ -59,7 +59,7 @@ class AddTransactionViewModelTest {
     @Test
     fun `valid save in add mode inserts and posts Success`() {
         viewModel.saveTransaction(
-            "125.50",
+            "125500",
             TransactionType.INCOME,
             " Client Payment ",
             date,
@@ -69,7 +69,7 @@ class AddTransactionViewModelTest {
         assertEquals(SaveResult.Success, result)
         assertEquals(1, fakeDao.allItems().size)
         val stored = fakeDao.allItems().single()
-        assertEquals(125.50, stored.amount, 0.0)
+        assertEquals(125500.0, stored.amount, 0.0)
         assertEquals(TransactionType.INCOME, stored.type)
         assertEquals("Client Payment", stored.category)
         assertEquals(date, stored.date)
@@ -112,7 +112,7 @@ class AddTransactionViewModelTest {
         )
         viewModel.loadForEdit(7)
         viewModel.saveTransaction(
-            "90.00",
+            "90000",
             TransactionType.EXPENSE,
             "Travel",
             date,
@@ -122,14 +122,14 @@ class AddTransactionViewModelTest {
         assertEquals(SaveResult.Success, result)
         assertEquals(1, fakeDao.allItems().size)
         val stored = fakeDao.findById(7)!!
-        assertEquals(90.0, stored.amount, 0.0)
+        assertEquals(90000.0, stored.amount, 0.0)
         assertEquals("taxi", stored.note)
     }
 
     @Test
     fun `repository failure posts SaveFailed`() {
         fakeDao.failWrites = true
-        viewModel.saveTransaction("10.00", TransactionType.INCOME, "Other", date, "")
+        viewModel.saveTransaction("10000", TransactionType.INCOME, "Other", date, "")
         val result = viewModel.saveResult.getOrAwaitValue()
         assertTrue(result is SaveResult.Error)
         val error = (result as SaveResult.Error).error
