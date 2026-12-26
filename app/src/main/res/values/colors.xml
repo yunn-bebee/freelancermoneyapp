@@ -23,6 +23,17 @@
     <color name="expense_red">#E86D6D</color>
     <color name="expense_red_light">#EFBBBB</color>
 
+    <!-- Chart slice palette: the app offers seven categories, so eight colours never repeat -->
+    <color name="chart_1">#4CAF50</color>
+    <color name="chart_2">#2196F3</color>
+    <color name="chart_3">#FF9800</color>
+    <color name="chart_4">#E91E63</color>
+    <color name="chart_5">#9C27B0</color>
+    <color name="chart_6">#00BCD4</color>
+    <color name="chart_7">#795548</color>
+    <color name="chart_8">#607D8B</color>
+    <color name="chart_label_text">#FFFFFFFF</color>
+
     <!-- Neutral -->
     <color name="divider">#E5E7EB</color>
 </resources>

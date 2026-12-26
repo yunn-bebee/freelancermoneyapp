@@ -2,10 +2,11 @@ package com.example.freelancermoneyapp.ui.main
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.view.View
+import androidx.core.content.ContextCompat
+import com.example.freelancermoneyapp.R
 
 /**
  * Simple donut chart.
@@ -22,19 +23,19 @@ class PieChartView(
         strokeCap = Paint.Cap.BUTT
     }
     private val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = ContextCompat.getColor(context, R.color.surface_card)
         style = Paint.Style.FILL
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = ContextCompat.getColor(context, R.color.chart_label_text)
         textAlign = Paint.Align.CENTER
-        textSize = 36f
+        textSize = context.resources.getDimension(R.dimen.chart_label_text_size)
         isFakeBoldText = true
     }
     private val centerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.DKGRAY
+        color = ContextCompat.getColor(context, R.color.text_primary)
         textAlign = Paint.Align.CENTER
-        textSize = 32f
+        textSize = context.resources.getDimension(R.dimen.chart_center_text_size)
     }
 
     private val arcRect = RectF()

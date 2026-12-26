@@ -11,7 +11,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
-import androidx.core.graphics.toColorInt
+import androidx.core.content.ContextCompat
+import android.util.TypedValue
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -164,42 +165,50 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun chartColors(): List<Int> = listOf(
+        R.color.chart_1, R.color.chart_2, R.color.chart_3, R.color.chart_4,
+        R.color.chart_5, R.color.chart_6, R.color.chart_7, R.color.chart_8
+    ).map { ContextCompat.getColor(this, it) }
+
     private fun showCategoryCharts(income: Map<String, Double>, expense: Map<String, Double>) {
-        val density = resources.displayMetrics.density
         val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         fun addSection(titleRes: Int, data: Map<String, Double>, emptyRes: Int) {
             layout.addView(TextView(this).apply {
                 text = getString(titleRes)
-                setPadding(0, (16 * density).toInt(), 0, 8)
-                textSize = 16f
+                setPadding(
+                    0,
+                    resources.getDimensionPixelSize(R.dimen.spacing_md),
+                    0,
+                    resources.getDimensionPixelSize(R.dimen.spacing_sm)
+                )
+                setTextSize(
+                    TypedValue.COMPLEX_UNIT_PX,
+                    resources.getDimension(R.dimen.chart_title_text_size)
+                )
             })
             if (data.isEmpty()) {
                 layout.addView(TextView(this).apply { text = getString(emptyRes) })
                 return
             }
-            val colors = listOf(
-                "#4CAF50".toColorInt(),
-                "#2196F3".toColorInt(),
-                "#FF9800".toColorInt(),
-                "#E91E63".toColorInt(),
-                "#9C27B0".toColorInt(),
-                "#00BCD4".toColorInt(),
-                "#795548".toColorInt(),
-                "#607D8B".toColorInt()
-            )
+            val colors = chartColors()
             layout.addView(
                 PieChartView(this, data.values.toList(), colors),
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    (180 * density).toInt()
+                    resources.getDimensionPixelSize(R.dimen.chart_height)
                 )
             )
             data.entries.forEachIndexed { i, (category, amount) ->
                 layout.addView(TextView(this).apply {
                     text = "● $category: ${CurrencyFormatter.format(amount)}"
                     setTextColor(colors[i % colors.size])
-                    setPadding((16 * density).toInt(), 4, 0, 4)
+                    setPadding(
+                        resources.getDimensionPixelSize(R.dimen.spacing_md),
+                        resources.getDimensionPixelSize(R.dimen.spacing_xs),
+                        0,
+                        resources.getDimensionPixelSize(R.dimen.spacing_xs)
+                    )
                 })
             }
         }

@@ -7,4 +7,8 @@
     <dimen name="spacing_xl">32dp</dimen>
     <dimen name="card_corner_radius">16dp</dimen>
     <dimen name="card_elevation">2dp</dimen>
+    <dimen name="chart_height">180dp</dimen>
+    <dimen name="chart_title_text_size">16sp</dimen>
+    <dimen name="chart_label_text_size">12sp</dimen>
+    <dimen name="chart_center_text_size">11sp</dimen>
 </resources>
